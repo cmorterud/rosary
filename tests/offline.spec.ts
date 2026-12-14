@@ -30,7 +30,10 @@ test('opens, prays, and keeps its place without a connection once visited', asyn
   await expect(page.locator('.bead-count')).toHaveText('Hail Mary 2 of 3');
   await page.goto('/?from=home-screen');
   await expect(page.locator('.bead-count')).toHaveText('Hail Mary 2 of 3');
-  expect(failed).toEqual([]);
+  // Analytics (GoatCounter) is a third-party request that is expected to fail offline;
+  // only the site's own files must come from the saved copy.
+  const origin = new URL(page.url()).origin;
+  expect(failed.filter(url => new URL(url).origin === origin)).toEqual([]);
 });
 
 test('can be installed as an app with its own icons', async ({ page }) => {
